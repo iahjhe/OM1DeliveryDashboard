@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OM1 — Bakery Delivery Dashboard</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+   ═══════════════════════════════════════════ */
+:root {
+  --brand-primary: #C84B31;
+  --brand-primary-light: #E8694F;
+  --brand-primary-dark: #A03825;
+  --brand-secondary: #F5A623;
+  --brand-accent: #2C6E49;
+  --brand-crust: #FBF5EE;
+  --brand-crust-dark: #F2E8D9;
+
+  --bg-main: #F7F3EE;
+  --bg-card: #FFFFFF;
+  --bg-sidebar: #1C1410;
+  --bg-sidebar-hover: #2D1F17;
+  --bg-sidebar-active: #C84B31;
+
+  --text-primary: #1A1008;
+  --text-secondary: #6B5C4E;
+  --text-muted: #9D8B7C;
+  --text-sidebar: #D4C4B8;
+  --text-sidebar-active: #FFFFFF;
+
+  --border-color: #E8DDD4;
+  --shadow-sm: 0 1px 3px rgba(28,20,16,.06), 0 1px 2px rgba(28,20,16,.04);
+  --shadow-md: 0 4px 12px rgba(28,20,16,.08), 0 2px 6px rgba(28,20,16,.05);
+  --shadow-lg: 0 10px 30px rgba(28,20,16,.10), 0 4px 12px rgba(28,20,16,.06);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --sidebar-width: 240px;
+  --topbar-height: 60px;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'DM Serif Display', serif;
+
+  --transition: all 0.2s cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="dark"] {
+  --bg-main: #0F0A07;
+  --bg-card: #1C1410;
+  --bg-sidebar: #0A0705;
+  --bg-sidebar-hover: #1C1410;
+  --text-primary: #F2E8D9;
+  --text-secondary: #B5A091;
+  --text-muted: #7A6858;
+  --border-color: #2D1F17;
+  --brand-crust: #1C1410;
+  --brand-crust-dark: #2D1F17;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.4);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+}
+
+/* ═══════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg-main);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════ */
+.app-wrapper { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 1000;
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sidebar-brand {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.sidebar-brand .brand-logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.brand-icon {
+  width: 36px; height: 36px;
+  background: var(--brand-primary);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: #FFFFFF;
+  line-height: 1;
+}
+.brand-name span { color: var(--brand-secondary); font-style: italic; }
+.brand-tagline { font-size: 10px; color: var(--text-sidebar); margin-top: 3px; letter-spacing: .5px; text-transform: uppercase; }
+
+.sidebar-nav { flex: 1; padding: 12px 0; }
+.nav-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 12px 20px 4px;
+}
+.sidebar-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px;
+  color: var(--text-sidebar);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+  user-select: none;
+}
+.sidebar-nav-item:hover { background: var(--bg-sidebar-hover); color: #fff; }
+.sidebar-nav-item.active {
+  background: var(--bg-sidebar-active);
+  color: var(--text-sidebar-active);
+  border-left-color: var(--brand-secondary);
+}
+.sidebar-nav-item i { font-size: 16px; width: 18px; text-align: center; }
+.sidebar-nav-item .badge-count {
+  margin-left: auto;
+  background: rgba(255,255,255,.15);
+  font-size: 10px; font-weight: 600;
+  padding: 2px 6px; border-radius: 20px;
+}
+
+.sidebar-footer {
+  padding: 12px 20px;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.offline-indicator {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; color: var(--text-muted);
+}
+.offline-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--brand-accent);
+  box-shadow: 0 0 0 2px rgba(44,110,73,.3);
+  flex-shrink: 0;
+}
+.offline-dot.syncing { background: var(--brand-secondary); animation: pulse 1.5s infinite; }
+
+/* ── Main Content ── */
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Topbar ── */
+.topbar {
+  height: var(--topbar-height);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 24px;
+  position: sticky; top: 0; z-index: 500;
+  box-shadow: var(--shadow-sm);
+}
+.topbar-title { font-size: 17px; font-weight: 700; color: var(--text-primary); flex: 1; }
+.topbar-title span { color: var(--brand-primary); }
+.btn-icon {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--border-color);
+  background: transparent;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 16px;
+}
+.btn-icon:hover { background: var(--bg-main); color: var(--brand-primary); border-color: var(--brand-primary); }
+#mobile-toggle { display: none; }
+
+/* ── Page Content ── */
+.page-content { flex: 1; padding: 28px 24px; overflow-x: hidden; }
+.page-section { display: none; }
+.page-section.active { display: block; }
+
+/* ═══════════════════════════════════════════
+   CARDS
+   ═══════════════════════════════════════════ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.card-header-custom {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex; align-items: center; gap: 8px;
+}
+.card-header-custom h6 {
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--text-secondary); margin: 0;
+}
+.card-body-custom { padding: 20px; }
+
+/* ── KPI Cards ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px; margin-bottom: 28px;
+}
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+  transition: var(--transition);
+}
+.kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.kpi-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 0;
+}
+.kpi-card.sales::after { background: var(--brand-primary); }
+.kpi-card.cash::after { background: var(--brand-accent); }
+.kpi-card.credit::after { background: var(--brand-secondary); }
+.kpi-card.outlets::after { background: #6366F1; }
+.kpi-card.expenses::after { background: #EF4444; }
+.kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: 800; color: var(--text-primary); line-height: 1; margin-bottom: 4px; }
+.kpi-sub { font-size: 11px; color: var(--text-muted); }
+.kpi-icon {
+  position: absolute; bottom: 14px; right: 16px;
+  font-size: 32px; opacity: .1; color: var(--text-primary);
+}
+
+/* ── Charts Grid ── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px; margin-bottom: 28px;
+}
+.chart-col-8 { grid-column: span 8; }
+.chart-col-4 { grid-column: span 4; }
+.chart-col-6 { grid-column: span 6; }
+.chart-col-12 { grid-column: span 12; }
+
+.chart-wrapper { position: relative; }
+.chart-canvas-wrapper { padding: 0 20px 20px; }
+.chart-canvas-wrapper canvas { max-height: 280px; }
+
+/* ═══════════════════════════════════════════
+   FORMS
+   ═══════════════════════════════════════════ */
+.form-label {
+  font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .4px;
+  color: var(--text-secondary); margin-bottom: 6px;
+}
+.form-control, .form-select {
+  background: var(--bg-main);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 8px 12px;
+  transition: var(--transition);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(200,75,49,.12);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+.form-control::placeholder { color: var(--text-muted); }
+textarea.form-control { resize: vertical; min-height: 80px; }
+
+/* ── Product Table ── */
+.product-table-wrapper { overflow-x: auto; }
+.product-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13.5px;
+}
+.product-table thead th {
+  background: var(--brand-crust-dark);
+  color: var(--text-secondary);
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--brand-primary);
+  white-space: nowrap;
+}
+.product-table tbody tr { border-bottom: 1px solid var(--border-color); transition: background .15s; }
+.product-table tbody tr:hover { background: var(--brand-crust); }
+.product-table tbody td { padding: 8px 12px; color: var(--text-primary); vertical-align: middle; }
+.product-table input[type="number"] {
+  width: 80px; text-align: right;
+  padding: 5px 8px;
+}
+.product-table .amount-cell { font-weight: 600; color: var(--brand-primary); text-align: right; }
+.product-table tfoot td {
+  padding: 10px 12px;
+  background: var(--brand-crust-dark);
+  font-weight: 700;
+  border-top: 2px solid var(--brand-primary);
+}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+   ═══════════════════════════════════════════ */
+.btn-primary-brand {
+  background: var(--brand-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 20px;
+  font-family: var(--font-body);
+  font-size: 13.5px; font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-primary-brand:hover { background: var(--brand-primary-light); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-secondary-brand {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 18px;
+  font-family: var(--font-body);
+  font-size: 13.5px; font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-secondary-brand:hover { background: var(--bg-main); border-color: var(--brand-primary); color: var(--brand-primary); }
+.btn-danger-brand {
+  background: #EF4444; color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  padding: 6px 12px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.btn-danger-brand:hover { background: #DC2626; }
+.btn-edit-brand {
+  background: var(--brand-secondary); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  padding: 6px 12px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.btn-edit-brand:hover { background: #D4901E; }
+
+/* ═══════════════════════════════════════════
+   TABLES (Data / Reports)
+   ═══════════════════════════════════════════ */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table thead th {
+  background: var(--brand-crust-dark);
+  color: var(--text-secondary);
+  font-size: 10.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+.data-table tbody tr { border-bottom: 1px solid var(--border-color); transition: background .15s; }
+.data-table tbody tr:hover { background: var(--brand-crust); }
+.data-table tbody td { padding: 9px 14px; color: var(--text-primary); vertical-align: middle; }
+.data-table tfoot td { padding: 10px 14px; font-weight: 700; background: var(--brand-crust-dark); border-top: 1.5px solid var(--brand-primary); }
+
+/* ═══════════════════════════════════════════
+   BADGES / PILLS
+   ═══════════════════════════════════════════ */
+.badge-cash { background: rgba(44,110,73,.12); color: var(--brand-accent); border-radius: 20px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+.badge-credit { background: rgba(245,166,35,.12); color: #B07818; border-radius: 20px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+.badge-route { background: rgba(200,75,49,.1); color: var(--brand-primary); border-radius: 20px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+
+/* ═══════════════════════════════════════════
+   MODALS
+   ═══════════════════════════════════════════ */
+.modal-backdrop-custom {
+  position: fixed; inset: 0;
+  background: rgba(15,10,7,.6);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: none; align-items: center; justify-content: center;
+}
+.modal-backdrop-custom.show { display: flex; }
+.modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  width: 90%; max-width: 560px;
+  max-height: 90vh; overflow-y: auto;
+  animation: modalIn .2s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-box.modal-lg { max-width: 860px; }
+.modal-header-custom {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex; align-items: center; gap: 10px;
+}
+.modal-header-custom h5 { font-size: 16px; font-weight: 700; flex: 1; }
+.modal-body-custom { padding: 24px; }
+.modal-footer-custom {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-color);
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════ */
+#toast-container {
+  position: fixed; bottom: 24px; right: 24px;
+  z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+}
+.toast-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--brand-accent);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13.5px; font-weight: 500;
+  min-width: 260px;
+  animation: slideIn .3s ease;
+}
+.toast-item.error { border-left-color: #EF4444; }
+.toast-item.warning { border-left-color: var(--brand-secondary); }
+
+/* ═══════════════════════════════════════════
+   FILTER BAR
+   ═══════════════════════════════════════════ */
+.filter-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+}
+.filter-bar .filter-field { flex: 1; min-width: 150px; max-width: 200px; }
+.filter-bar .filter-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ═══════════════════════════════════════════
+   ANALYTICS
+   ═══════════════════════════════════════════ */
+.insight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.insight-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.insight-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: 4px; }
+.insight-value { font-size: 20px; font-weight: 800; color: var(--text-primary); }
+.insight-value.highlight { color: var(--brand-primary); }
+.insight-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* ═══════════════════════════════════════════
+   PAGE HEADER
+   ═══════════════════════════════════════════ */
+.page-header {
+  margin-bottom: 24px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.page-header-left h2 {
+  font-family: var(--font-display);
+  font-size: 26px; color: var(--text-primary); margin-bottom: 2px;
+}
+.page-header-left p { font-size: 13px; color: var(--text-muted); }
+.page-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════ */
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(.92) translateY(10px); }
+  to   { opacity: 1; transform: scale(1)  translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulse {
+  0%,100% { opacity:1; } 50% { opacity:.4; }
+}
+
+/* ═══════════════════════════════════════════
+   UTILITY
+   ═══════════════════════════════════════════ */
+.text-brand { color: var(--brand-primary); }
+.text-muted-custom { color: var(--text-muted); font-size: 12px; }
+.divider { border-top: 1px solid var(--border-color); margin: 16px 0; }
+.section-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 991.98px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  #mobile-toggle { display: flex; }
+  .chart-col-8, .chart-col-4, .chart-col-6 { grid-column: span 12; }
+}
+@media (max-width: 575.98px) {
+  .page-content { padding: 16px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .kpi-value { font-size: 22px; }
+  .charts-grid { gap: 12px; }
+  .topbar { padding: 0 14px; }
+}
+@media (min-width: 992px) {
+  .sidebar-overlay { display: none !important; }
+}
+
+.sidebar-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 999;
+  display: none;
+}
+.sidebar-overlay.show { display: block; }
+
+/* Settlement print styles */
+@media print {
+  .sidebar, .topbar, .page-header-actions, .filter-bar, .btn-primary-brand, .btn-secondary-brand { display: none !important; }
+  .main-content { margin-left: 0; }
+  .page-content { padding: 0; }
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center; padding: 48px 24px;
+  color: var(--text-muted);
+}
+.empty-state i { font-size: 48px; opacity: .3; margin-bottom: 12px; display: block; }
+.empty-state p { font-size: 14px; }
+
+/* Loading spinner */
+.spinner-wrap { display: flex; align-items: center; justify-content: center; padding: 40px; }
+.spinner { width: 32px; height: 32px; border: 3px solid var(--border-color); border-top-color: var(--brand-primary); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Summary summary row */
+.summary-row {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
+  margin-bottom: 20px;
+  color: #fff;
+}
+.summary-row .sum-item { text-align: center; }
+.summary-row .sum-value { font-size: 22px; font-weight: 800; line-height: 1; }
+.summary-row .sum-label { font-size: 10px; opacity: .7; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- ████████ SIDEBAR OVERLAY ████████ -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ████████ APP WRAPPER ████████ -->
+<div class="app-wrapper">
+
+  <!-- ████ SIDEBAR ████ -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">
+        <div class="brand-icon">🍞</div>
+        <div>
+          <div class="brand-name">OM1</div>
+          <div class="brand-tagline">Bakery Intelligence</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="sidebar-nav-item active" onclick="navigate('dashboard')">
+        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+      </div>
+      <div class="sidebar-nav-item" onclick="navigate('encode')">
+        <i class="bi bi-pencil-square"></i> Encode Delivery
+      </div>
+      <div class="sidebar-nav-item" onclick="navigate('transactions')">
+        <i class="bi bi-receipt"></i> Transactions
+      </div>
+      <div class="sidebar-nav-item" onclick="navigate('collections')">
+        <i class="bi bi-cash-coin"></i> Collections
+      </div>
+      <div class="sidebar-nav-item" onclick="navigate('expenses')">
+        <i class="bi bi-wallet2"></i> Expenses
+      </div>
+
+      <div class="nav-section-label">Analytics</div>
+      <div class="sidebar-nav-item" onclick="navigate('reports')">
+        <i class="bi bi-bar-chart-line-fill"></i> Reports
+      </div>
+      <div class="sidebar-nav-item" onclick="navigate('analytics')">
+        <i class="bi bi-lightbulb-fill"></i> Insights
+      </div>
+
+      <div class="nav-section-label">Setup</div>
+      <div class="sidebar-nav-item" onclick="navigate('routes')">
+        <i class="bi bi-signpost-2-fill"></i> Routes
+      </div>
+      <div class="sidebar-nav-item" onclick="navigate('salespersons')">
+        <i class="bi bi-people-fill"></i> Salespersons
+      </div>
+      <div class="sidebar-nav-item" onclick="navigate('outlets')">
+        <i class="bi bi-shop-window"></i> Outlets
+      </div>
+      <div class="sidebar-nav-item" onclick="navigate('products')">
+        <i class="bi bi-box-seam-fill"></i> Products
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="offline-indicator">
+        <div class="offline-dot" id="sync-dot"></div>
+        <span id="sync-label">Offline — Local DB</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ████ MAIN CONTENT ████ -->
+  <div class="main-content">
+
+    <!-- ── Topbar ── -->
+    <div class="topbar">
+      <button class="btn-icon" id="mobile-toggle" onclick="toggleSidebar()">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <button class="btn-icon" onclick="exportExcel()" title="Export Excel"><i class="bi bi-file-earmark-spreadsheet"></i></button>
+      <button class="btn-icon" onclick="window.print()" title="Print"><i class="bi bi-printer"></i></button>
+      <button class="btn-icon" onclick="toggleTheme()" id="theme-btn" title="Toggle Theme"><i class="bi bi-moon-stars-fill"></i></button>
+    </div>
+
+    <!-- ████████ PAGE CONTENT ████████ -->
+    <div class="page-content">
+
+      <!-- ══════════════════════════════════
+           DASHBOARD PAGE
+           ══════════════════════════════════ -->
+      <div class="page-section active" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Good morning 👋</h2>
+            <p id="dash-date-label">Loading...</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-secondary-brand" onclick="navigate('encode')"><i class="bi bi-plus-lg"></i> New Delivery</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card sales">
+            <div class="kpi-label">Total Sales</div>
+            <div class="kpi-value" id="kpi-total-sales">₱0</div>
+            <div class="kpi-sub" id="kpi-total-sub">All time</div>
+            <i class="bi bi-currency-exchange kpi-icon"></i>
+          </div>
+          <div class="kpi-card cash">
+            <div class="kpi-label">Cash Sales</div>
+            <div class="kpi-value" id="kpi-cash">₱0</div>
+            <div class="kpi-sub">Collected</div>
+            <i class="bi bi-cash-stack kpi-icon"></i>
+          </div>
+          <div class="kpi-card credit">
+            <div class="kpi-label">Credit Sales</div>
+            <div class="kpi-value" id="kpi-credit">₱0</div>
+            <div class="kpi-sub">Receivables</div>
+            <i class="bi bi-credit-card kpi-icon"></i>
+          </div>
+          <div class="kpi-card outlets">
+            <div class="kpi-label">Active Outlets</div>
+            <div class="kpi-value" id="kpi-outlets">0</div>
+            <div class="kpi-sub">Serving</div>
+            <i class="bi bi-shop kpi-icon"></i>
+          </div>
+          <div class="kpi-card expenses">
+            <div class="kpi-label">Expenses</div>
+            <div class="kpi-value" id="kpi-expenses">₱0</div>
+            <div class="kpi-sub">Total costs</div>
+            <i class="bi bi-receipt-cutoff kpi-icon"></i>
+          </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="charts-grid">
+          <div class="chart-col-8 card">
+            <div class="card-header-custom">
+              <i class="bi bi-graph-up text-brand"></i>
+              <h6>Daily Sales Trend</h6>
+            </div>
+            <div class="chart-canvas-wrapper" style="padding-top:16px;">
+              <canvas id="chart-daily" height="260"></canvas>
+            </div>
+          </div>
+          <div class="chart-col-4 card">
+            <div class="card-header-custom">
+              <i class="bi bi-pie-chart-fill text-brand"></i>
+              <h6>Cash vs Credit</h6>
+            </div>
+            <div class="chart-canvas-wrapper" style="padding-top:16px;">
+              <canvas id="chart-cashcredit" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="charts-grid">
+          <div class="chart-col-6 card">
+            <div class="card-header-custom">
+              <i class="bi bi-bar-chart-fill text-brand"></i>
+              <h6>Sales by Route</h6>
+            </div>
+            <div class="chart-canvas-wrapper" style="padding-top:16px;">
+              <canvas id="chart-routes" height="240"></canvas>
+            </div>
+          </div>
+          <div class="chart-col-6 card">
+            <div class="card-header-custom">
+              <i class="bi bi-grid-fill text-brand"></i>
+              <h6>Product Mix</h6>
+            </div>
+            <div class="chart-canvas-wrapper" style="padding-top:16px;">
+              <canvas id="chart-products" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Outlets -->
+        <div class="card">
+          <div class="card-header-custom">
+            <i class="bi bi-trophy-fill text-brand"></i>
+            <h6>Top 10 Outlets</h6>
+          </div>
+          <div class="chart-canvas-wrapper" style="padding-top:16px;">
+            <canvas id="chart-outlets" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           ENCODE DELIVERY
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-encode">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Encode Delivery</h2>
+            <p>Fill in the settlement sheet details below</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header-custom"><i class="bi bi-info-circle-fill text-brand"></i><h6>Delivery Details</h6></div>
+          <div class="card-body-custom">
+            <div class="row g-3">
+              <div class="col-md-3 col-6">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-control" id="enc-date">
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label">Route</label>
+                <select class="form-select" id="enc-route" onchange="filterEncodeSelects()">
+                  <option value="">— Select Route —</option>
+                </select>
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label">Salesperson</label>
+                <select class="form-select" id="enc-salesperson">
+                  <option value="">— Select —</option>
+                </select>
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label">Outlet</label>
+                <select class="form-select" id="enc-outlet">
+                  <option value="">— Select Outlet —</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header-custom"><i class="bi bi-box-seam-fill text-brand"></i><h6>Products</h6></div>
+          <div class="card-body-custom" style="padding-bottom:0;">
+            <div class="product-table-wrapper">
+              <table class="product-table" id="product-encode-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th style="text-align:right;">Unit Price (₱)</th>
+                    <th style="text-align:right;">Qty</th>
+                    <th style="text-align:right;">Amount (₱)</th>
+                  </tr>
+                </thead>
+                <tbody id="product-encode-tbody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" style="font-weight:700;">TOTAL</td>
+                    <td style="text-align:right;font-weight:700;" id="enc-total-qty">0</td>
+                    <td style="text-align:right;font-weight:700;color:var(--brand-primary);" id="enc-total-amount">₱0.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header-custom"><i class="bi bi-cash-coin text-brand"></i><h6>Sales Breakdown</h6></div>
+          <div class="card-body-custom">
+            <div class="row g-3">
+              <div class="col-md-4 col-6">
+                <label class="form-label">Cash Sales (₱)</label>
+                <input type="number" class="form-control" id="enc-cash" min="0" step="0.01" placeholder="0.00" oninput="updateCreditCalc()">
+              </div>
+              <div class="col-md-4 col-6">
+                <label class="form-label">Credit Sales (₱)</label>
+                <input type="number" class="form-control" id="enc-credit" min="0" step="0.01" placeholder="0.00" oninput="updateCashCalc()">
+              </div>
+              <div class="col-md-4 col-12">
+                <label class="form-label">Variance</label>
+                <input type="text" class="form-control" id="enc-variance" readonly placeholder="Auto-calculated">
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Remarks / Notes</label>
+                <textarea class="form-control" id="enc-remarks" rows="2" placeholder="Any delivery notes..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-primary-brand" onclick="saveDelivery()"><i class="bi bi-floppy-fill"></i> Save Delivery</button>
+          <button class="btn-secondary-brand" onclick="resetEncodeForm()"><i class="bi bi-arrow-counterclockwise"></i> Reset Form</button>
+        </div>
+
+        <div id="enc-editing-notice" style="display:none;margin-top:12px;" class="text-muted-custom">
+          <i class="bi bi-pencil"></i> Editing transaction ID: <span id="enc-editing-id"></span>
+          <button class="btn-secondary-brand" style="padding:4px 10px;font-size:12px;margin-left:8px;" onclick="cancelEdit()">Cancel Edit</button>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           TRANSACTIONS
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-transactions">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Transactions</h2>
+            <p>All delivery records</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-field">
+            <label class="form-label">Date From</label>
+            <input type="date" class="form-control" id="txn-date-from">
+          </div>
+          <div class="filter-field">
+            <label class="form-label">Date To</label>
+            <input type="date" class="form-control" id="txn-date-to">
+          </div>
+          <div class="filter-field">
+            <label class="form-label">Route</label>
+            <select class="form-select" id="txn-route-filter"><option value="">All Routes</option></select>
+          </div>
+          <div class="filter-field">
+            <label class="form-label">Salesperson</label>
+            <select class="form-select" id="txn-sp-filter"><option value="">All</option></select>
+          </div>
+          <div class="filter-actions">
+            <button class="btn-primary-brand" onclick="loadTransactions()"><i class="bi bi-funnel-fill"></i> Filter</button>
+            <button class="btn-secondary-brand" onclick="clearTxnFilters()"><i class="bi bi-x-lg"></i></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body-custom" style="padding:0;">
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="txn-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Route</th>
+                    <th>Salesperson</th>
+                    <th>Outlet</th>
+                    <th>Product</th>
+                    <th style="text-align:right;">Qty</th>
+                    <th style="text-align:right;">Unit Price</th>
+                    <th style="text-align:right;">Amount</th>
+                    <th>Type</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txn-tbody"><tr><td colspan="10" class="text-center" style="padding:32px;color:var(--text-muted);">Loading...</td></tr></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="7" style="text-align:right;">Total</td>
+                    <td style="text-align:right;" id="txn-total">₱0.00</td>
+                    <td colspan="2"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           COLLECTIONS
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-collections">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Collections</h2>
+            <p>Track receivables and payments</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-primary-brand" onclick="openCollectionModal()"><i class="bi bi-plus-lg"></i> Add Collection</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body-custom" style="padding:0;">
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Outlet</th>
+                    <th style="text-align:right;">Amount Collected (₱)</th>
+                    <th>Remarks</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="collections-tbody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2" style="text-align:right;">Total Collected</td>
+                    <td style="text-align:right;" id="collections-total">₱0.00</td>
+                    <td colspan="2"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           EXPENSES
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-expenses">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Expenses</h2>
+            <p>Track operational costs</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-primary-brand" onclick="openExpenseModal()"><i class="bi bi-plus-lg"></i> Add Expense</button>
+          </div>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:20px;">
+          <div class="kpi-card expenses"><div class="kpi-label">Total Expenses</div><div class="kpi-value" id="exp-kpi-total">₱0</div><i class="bi bi-wallet kpi-icon"></i></div>
+          <div class="kpi-card cash"><div class="kpi-label">Fuel</div><div class="kpi-value" id="exp-kpi-fuel">₱0</div><i class="bi bi-fuel-pump kpi-icon"></i></div>
+          <div class="kpi-card outlets"><div class="kpi-label">Allowance</div><div class="kpi-value" id="exp-kpi-allowance">₱0</div><i class="bi bi-person-badge kpi-icon"></i></div>
+          <div class="kpi-card credit"><div class="kpi-label">Others</div><div class="kpi-value" id="exp-kpi-others">₱0</div><i class="bi bi-three-dots kpi-icon"></i></div>
+        </div>
+        <div class="card">
+          <div class="card-body-custom" style="padding:0;">
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th style="text-align:right;">Amount (₱)</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-tbody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" style="text-align:right;">Total</td>
+                    <td style="text-align:right;" id="expenses-total">₱0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           REPORTS
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-reports">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Reports</h2>
+            <p>Detailed summaries and performance data</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-primary-brand" onclick="generateReports()"><i class="bi bi-arrow-repeat"></i> Refresh</button>
+            <button class="btn-secondary-brand" onclick="exportExcel()"><i class="bi bi-file-earmark-excel"></i> Export Excel</button>
+          </div>
+        </div>
+
+        <div class="section-row">
+          <div class="card">
+            <div class="card-header-custom"><i class="bi bi-signpost-2-fill text-brand"></i><h6>Sales by Route</h6></div>
+            <div class="card-body-custom" style="padding:0;">
+              <table class="data-table" id="rpt-routes-table">
+                <thead><tr><th>Route</th><th style="text-align:right;">Total Sales</th><th style="text-align:right;">Avg / Transaction</th></tr></thead>
+                <tbody id="rpt-routes-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header-custom"><i class="bi bi-people-fill text-brand"></i><h6>Sales by Salesperson</h6></div>
+            <div class="card-body-custom" style="padding:0;">
+              <table class="data-table" id="rpt-sp-table">
+                <thead><tr><th>Salesperson</th><th style="text-align:right;">Total Sales</th><th style="text-align:right;">Transactions</th></tr></thead>
+                <tbody id="rpt-sp-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-row">
+          <div class="card">
+            <div class="card-header-custom"><i class="bi bi-box-seam-fill text-brand"></i><h6>Product Performance</h6></div>
+            <div class="card-body-custom" style="padding:0;">
+              <table class="data-table">
+                <thead><tr><th>Product</th><th style="text-align:right;">Qty Sold</th><th style="text-align:right;">Total Revenue</th></tr></thead>
+                <tbody id="rpt-products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header-custom"><i class="bi bi-shop-window text-brand"></i><h6>Top Outlets</h6></div>
+            <div class="card-body-custom" style="padding:0;">
+              <table class="data-table">
+                <thead><tr><th>Outlet</th><th style="text-align:right;">Total Sales</th><th style="text-align:right;">Transactions</th></tr></thead>
+                <tbody id="rpt-outlets-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-custom"><i class="bi bi-calendar3 text-brand"></i><h6>Monthly Summary</h6></div>
+          <div class="card-body-custom" style="padding:0;">
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th>Month</th><th style="text-align:right;">Total Sales</th><th style="text-align:right;">Cash</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Expenses</th><th style="text-align:right;">Net</th></tr></thead>
+                <tbody id="rpt-monthly-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           ANALYTICS / INSIGHTS
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-analytics">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h2>Business Insights</h2>
+            <p>Key metrics and performance indicators</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-primary-brand" onclick="generateAnalytics()"><i class="bi bi-arrow-repeat"></i> Refresh</button>
+          </div>
+        </div>
+        <div class="insight-grid" id="insight-grid"></div>
+
+        <div class="section-row">
+          <div class="card">
+            <div class="card-header-custom"><i class="bi bi-arrow-up-circle-fill text-brand"></i><h6>Outstanding Receivables</h6></div>
+            <div class="card-body-custom" style="padding:0;">
+              <table class="data-table">
+                <thead><tr><th>Outlet</th><th style="text-align:right;">Credit Sales</th><th style="text-align:right;">Collected</th><th style="text-align:right;">Outstanding</th></tr></thead>
+                <tbody id="analytics-receivables-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header-custom"><i class="bi bi-graph-up-arrow text-brand"></i><h6>Net Collection After Expenses</h6></div>
+            <div class="card-body-custom" id="analytics-net-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           ROUTES
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-routes">
+        <div class="page-header">
+          <div class="page-header-left"><h2>Routes</h2><p>Manage delivery routes</p></div>
+          <div class="page-header-actions">
+            <button class="btn-primary-brand" onclick="openRouteModal()"><i class="bi bi-plus-lg"></i> Add Route</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body-custom" style="padding:0;">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Route Name</th><th>Salespersons</th><th>Outlets</th><th>Actions</th></tr></thead>
+              <tbody id="routes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           SALESPERSONS
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-salespersons">
+        <div class="page-header">
+          <div class="page-header-left"><h2>Salespersons</h2><p>Manage your delivery team</p></div>
+          <div class="page-header-actions">
+            <button class="btn-primary-brand" onclick="openSPModal()"><i class="bi bi-plus-lg"></i> Add Salesperson</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body-custom" style="padding:0;">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Name</th><th>Route</th><th>Actions</th></tr></thead>
+              <tbody id="sp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           OUTLETS
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-outlets">
+        <div class="page-header">
+          <div class="page-header-left"><h2>Outlets</h2><p>Manage customer outlets</p></div>
+          <div class="page-header-actions">
+            <button class="btn-primary-brand" onclick="openOutletModal()"><i class="bi bi-plus-lg"></i> Add Outlet</button>
+          </div>
+        </div>
+        <div class="filter-bar" style="margin-bottom:16px;">
+          <div class="filter-field">
+            <label class="form-label">Filter by Route</label>
+            <select class="form-select" id="outlet-route-filter" onchange="loadOutlets()">
+              <option value="">All Routes</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body-custom" style="padding:0;">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Outlet Name</th><th>Route</th><th>Address</th><th>Actions</th></tr></thead>
+              <tbody id="outlets-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════
+           PRODUCTS
+           ══════════════════════════════════ -->
+      <div class="page-section" id="page-products">
+        <div class="page-header">
+          <div class="page-header-left"><h2>Products</h2><p>Manage your product catalog</p></div>
+          <div class="page-header-actions">
+            <button class="btn-primary-brand" onclick="openProductModal()"><i class="bi bi-plus-lg"></i> Add Product</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body-custom" style="padding:0;">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Product Name</th><th style="text-align:right;">Default Unit Price</th><th>Actions</th></tr></thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end .page-content -->
+  </div><!-- end .main-content -->
+</div><!-- end .app-wrapper -->
+
+<!-- ════════════════════════════════════════
+     MODALS
+     ════════════════════════════════════════ -->
+
+<!-- Route Modal -->
+<div class="modal-backdrop-custom" id="modal-route">
+  <div class="modal-box">
+    <div class="modal-header-custom">
+      <i class="bi bi-signpost-2-fill text-brand"></i>
+      <h5 id="modal-route-title">Add Route</h5>
+      <button class="btn-icon" onclick="closeModal('modal-route')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <input type="hidden" id="route-edit-id">
+      <div class="mb-3">
+        <label class="form-label">Route Name</label>
+        <input type="text" class="form-control" id="route-name-input" placeholder="e.g. Trinidad, Baguio...">
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-secondary-brand" onclick="closeModal('modal-route')">Cancel</button>
+      <button class="btn-primary-brand" onclick="saveRoute()"><i class="bi bi-floppy-fill"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Salesperson Modal -->
+<div class="modal-backdrop-custom" id="modal-sp">
+  <div class="modal-box">
+    <div class="modal-header-custom">
+      <i class="bi bi-person-fill text-brand"></i>
+      <h5 id="modal-sp-title">Add Salesperson</h5>
+      <button class="btn-icon" onclick="closeModal('modal-sp')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <input type="hidden" id="sp-edit-id">
+      <div class="mb-3">
+        <label class="form-label">Name</label>
+        <input type="text" class="form-control" id="sp-name-input" placeholder="Full name">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Assigned Route</label>
+        <select class="form-select" id="sp-route-input"><option value="">— Select Route —</option></select>
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-secondary-brand" onclick="closeModal('modal-sp')">Cancel</button>
+      <button class="btn-primary-brand" onclick="saveSP()"><i class="bi bi-floppy-fill"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Outlet Modal -->
+<div class="modal-backdrop-custom" id="modal-outlet">
+  <div class="modal-box">
+    <div class="modal-header-custom">
+      <i class="bi bi-shop-window text-brand"></i>
+      <h5 id="modal-outlet-title">Add Outlet</h5>
+      <button class="btn-icon" onclick="closeModal('modal-outlet')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <input type="hidden" id="outlet-edit-id">
+      <div class="mb-3">
+        <label class="form-label">Outlet Name</label>
+        <input type="text" class="form-control" id="outlet-name-input" placeholder="Store / outlet name">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Route</label>
+        <select class="form-select" id="outlet-route-input"><option value="">— Select Route —</option></select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Address (optional)</label>
+        <input type="text" class="form-control" id="outlet-address-input" placeholder="Street address...">
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-secondary-brand" onclick="closeModal('modal-outlet')">Cancel</button>
+      <button class="btn-primary-brand" onclick="saveOutlet()"><i class="bi bi-floppy-fill"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-backdrop-custom" id="modal-product">
+  <div class="modal-box">
+    <div class="modal-header-custom">
+      <i class="bi bi-box-seam-fill text-brand"></i>
+      <h5 id="modal-product-title">Add Product</h5>
+      <button class="btn-icon" onclick="closeModal('modal-product')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <input type="hidden" id="product-edit-id">
+      <div class="mb-3">
+        <label class="form-label">Product Name</label>
+        <input type="text" class="form-control" id="product-name-input" placeholder="e.g. Classic Moonali">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Default Unit Price (₱)</label>
+        <input type="number" class="form-control" id="product-price-input" min="0" step="0.01" placeholder="0.00">
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-secondary-brand" onclick="closeModal('modal-product')">Cancel</button>
+      <button class="btn-primary-brand" onclick="saveProduct()"><i class="bi bi-floppy-fill"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Collection Modal -->
+<div class="modal-backdrop-custom" id="modal-collection">
+  <div class="modal-box">
+    <div class="modal-header-custom">
+      <i class="bi bi-cash-coin text-brand"></i>
+      <h5 id="modal-collection-title">Record Collection</h5>
+      <button class="btn-icon" onclick="closeModal('modal-collection')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <input type="hidden" id="col-edit-id">
+      <div class="mb-3">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-control" id="col-date-input">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Outlet</label>
+        <select class="form-select" id="col-outlet-input"><option value="">— Select Outlet —</option></select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Amount Collected (₱)</label>
+        <input type="number" class="form-control" id="col-amount-input" min="0" step="0.01" placeholder="0.00">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Remarks</label>
+        <textarea class="form-control" id="col-remarks-input" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-secondary-brand" onclick="closeModal('modal-collection')">Cancel</button>
+      <button class="btn-primary-brand" onclick="saveCollection()"><i class="bi bi-floppy-fill"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal-backdrop-custom" id="modal-expense">
+  <div class="modal-box">
+    <div class="modal-header-custom">
+      <i class="bi bi-wallet2 text-brand"></i>
+      <h5 id="modal-expense-title">Add Expense</h5>
+      <button class="btn-icon" onclick="closeModal('modal-expense')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <input type="hidden" id="exp-edit-id">
+      <div class="mb-3">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-control" id="exp-date-input">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="exp-category-input">
+          <option value="fuel">Fuel</option>
+          <option value="ticket">Ticket / Toll</option>
+          <option value="allowance">Allowance</option>
+          <option value="repair">Repair / Maintenance</option>
+          <option value="supplies">Supplies</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <input type="text" class="form-control" id="exp-desc-input" placeholder="Brief description">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Amount (₱)</label>
+        <input type="number" class="form-control" id="exp-amount-input" min="0" step="0.01" placeholder="0.00">
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-secondary-brand" onclick="closeModal('modal-expense')">Cancel</button>
+      <button class="btn-primary-brand" onclick="saveExpense()"><i class="bi bi-floppy-fill"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-backdrop-custom" id="modal-confirm">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-header-custom">
+      <i class="bi bi-exclamation-triangle-fill" style="color:#EF4444;"></i>
+      <h5>Confirm Delete</h5>
+      <button class="btn-icon" onclick="closeModal('modal-confirm')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body-custom">
+      <p id="confirm-msg" style="font-size:14px;color:var(--text-secondary);">Are you sure you want to delete this record?</p>
+    </div>
+    <div class="modal-footer-custom">
+      <button class="btn-secondary-brand" onclick="closeModal('modal-confirm')">Cancel</button>
+      <button class="btn-danger-brand" id="confirm-yes-btn"><i class="bi bi-trash3-fill"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ════════════════════════════════════════
+     SCRIPTS
+     ════════════════════════════════════════ -->
+<!-- Dexie.js -->
+<script src="https://unpkg.com/dexie@3.2.7/dist/dexie.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<!-- SheetJS for Excel export -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════
+// DATABASE INITIALIZATION (Dexie.js / IndexedDB)
+// ════════════════════════════════════════════════════════
+const db = new Dexie('PanDashBakery');
+db.version(1).stores({
+  routes:        '++id, name',
+  salespersons:  '++id, name, routeId',
+  outlets:       '++id, name, routeId, address',
+  products:      '++id, name, unitPrice',
+  transactions:  '++id, date, routeId, salespersonId, outletId, productId, quantity, unitPrice, amount, cashSale, creditSale, remarks',
+  collections:   '++id, date, outletId, amountCollected, remarks',
+  expenses:      '++id, date, description, amount, category'
+});
+
+// ════════════════════════════════════════════════════════
+// SEED DATA
+// ════════════════════════════════════════════════════════
+const SEED_ROUTES = ['Trinidad','Baguio City','La Trinidad','Benguet','Atok','Kabayan','Bokod','Tublay','Itogon'];
+const SEED_SALESPERSONS = [
+  {name:'Juan dela Cruz', routeIdx:0},
+  {name:'Maria Santos', routeIdx:1},
+  {name:'Pedro Reyes', routeIdx:2},
+  {name:'Ana Lopez', routeIdx:3},
+];
+const SEED_PRODUCTS = [
+  {name:'Classic Moonali',   unitPrice:12.00},
+  {name:'Hawaiian Loaf',     unitPrice:55.00},
+  {name:'Sliced Round',      unitPrice:45.00},
+  {name:'Ube Regular',       unitPrice:18.00},
+  {name:'Monggo Regular',    unitPrice:18.00},
+  {name:'Cheese Bread',      unitPrice:22.00},
+  {name:'Burger Buns',       unitPrice:35.00},
+  {name:'Roll Delight',      unitPrice:20.00},
+  {name:'Ube Delight',       unitPrice:25.00},
+  {name:'Monggo Delight',    unitPrice:25.00},
+  {name:'Cheese Delight',    unitPrice:28.00},
+];
+const SEED_OUTLETS_TEMPLATE = [
+  'Sunrise Store','Golden Bakeshop','Mercado Tienda','La Mesa Canteen','Sunrise Grocery',
+  'Mountain View Store','Pinewood Mart','Hilltop Eatery','Valley Mini-Mart','Summit Grocery'
+];
+
+async function seedIfEmpty() {
+  const rCount = await db.routes.count();
+  if (rCount > 0) return;
+  // Routes
+  const routeIds = [];
+  for (const name of SEED_ROUTES) { const id = await db.routes.add({name}); routeIds.push(id); }
+  // Salespersons
+  for (const sp of SEED_SALESPERSONS) { await db.salespersons.add({name:sp.name, routeId:routeIds[sp.routeIdx]}); }
+  // Products
+  for (const p of SEED_PRODUCTS) { await db.products.add(p); }
+  // Outlets (2 per first 5 routes)
+  let oi = 0;
+  for (let r=0; r<5; r++) {
+    await db.outlets.add({name:SEED_OUTLETS_TEMPLATE[oi++], routeId:routeIds[r], address:''});
+    await db.outlets.add({name:SEED_OUTLETS_TEMPLATE[oi++], routeId:routeIds[r], address:''});
+  }
+  // Sample transactions last 14 days
+  const products = await db.products.toArray();
+  const outlets  = await db.outlets.toArray();
+  const sps      = await db.salespersons.toArray();
+  const txns = [];
+  for (let d=13; d>=0; d--) {
+    const date = new Date(); date.setDate(date.getDate()-d);
+    const dstr = date.toISOString().slice(0,10);
+    const numTxn = 3 + Math.floor(Math.random()*5);
+    for (let t=0; t<numTxn; t++) {
+      const sp   = sps[Math.floor(Math.random()*sps.length)];
+      const out  = outlets[Math.floor(Math.random()*outlets.length)];
+      const prod = products[Math.floor(Math.random()*products.length)];
+      const qty  = 10 + Math.floor(Math.random()*40);
+      const amt  = +(qty * prod.unitPrice).toFixed(2);
+      const isCash = Math.random() > 0.4;
+      txns.push({date:dstr, routeId:sp.routeId, salespersonId:sp.id, outletId:out.id, productId:prod.id, quantity:qty, unitPrice:prod.unitPrice, amount:amt, cashSale:isCash?amt:0, creditSale:isCash?0:amt, remarks:''});
+    }
+  }
+  await db.transactions.bulkAdd(txns);
+  // Sample expenses
+  const expCats = ['fuel','allowance','ticket','fuel','allowance'];
+  const expDescs = ['Gasoline fill','Driver allowance','Toll fee','Diesel refill','Helper allowance'];
+  for (let d=6; d>=0; d--) {
+    const date = new Date(); date.setDate(date.getDate()-d);
+    const dstr = date.toISOString().slice(0,10);
+    await db.expenses.add({date:dstr, category:expCats[d%5], description:expDescs[d%5], amount:+(200+Math.random()*300).toFixed(2)});
+  }
+  // Sample collections
+  for (const out of outlets.slice(0,5)) {
+    const date = new Date(); date.setDate(date.getDate()-1);
+    await db.collections.add({date:date.toISOString().slice(0,10), outletId:out.id, amountCollected:+(500+Math.random()*1000).toFixed(2), remarks:'Initial collection'});
+  }
+  showToast('Sample data loaded!','success');
+}
+
+// ════════════════════════════════════════════════════════
+// APP STATE
+// ════════════════════════════════════════════════════════
+let charts = {};
+let currentPage = 'dashboard';
+let editingTxnId = null;
+let confirmCallback = null;
+
+// ════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Dashboard', encode:'Encode Delivery', transactions:'Transactions',
+  collections:'Collections', expenses:'Expenses', reports:'Reports',
+  analytics:'Insights', routes:'Routes', salespersons:'Salespersons',
+  outlets:'Outlets', products:'Products'
+};
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav-item').forEach(s=>s.classList.remove('active'));
+  const sec = document.getElementById('page-'+page);
+  if (sec) sec.classList.add('active');
+  document.querySelectorAll('.sidebar-nav-item').forEach(s=>{
+      if ((s.getAttribute('onclick')||'').includes(`'${page}'`)) s.classList.add('active');
+  });
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
+  closeSidebar();
+  switch(page) {
+    case 'dashboard':    loadDashboard(); break;
+    case 'encode':       initEncodeForm(); break;
+    case 'transactions': loadTransactions(); break;
+    case 'collections':  loadCollections(); break;
+    case 'expenses':     loadExpenses(); break;
+    case 'reports':      generateReports(); break;
+    case 'analytics':    generateAnalytics(); break;
+    case 'routes':       loadRoutes(); break;
+    case 'salespersons': loadSalespersons(); break;
+    case 'outlets':      loadOutlets(); break;
+    case 'products':     loadProducts(); break;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// SIDEBAR
+// ════════════════════════════════════════════════════════
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
+// ════════════════════════════════════════════════════════
+// THEME
+// ════════════════════════════════════════════════════════
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme', isDark?'light':'dark');
+  document.getElementById('theme-btn').innerHTML = isDark
+    ? '<i class="bi bi-moon-stars-fill"></i>'
+    : '<i class="bi bi-sun-fill"></i>';
+  localStorage.setItem('pandash-theme', isDark?'light':'dark');
+  if (currentPage==='dashboard') setTimeout(()=>loadDashboard(),50);
+}
+function applyStoredTheme() {
+  const t = localStorage.getItem('pandash-theme')||'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('theme-btn').innerHTML = t==='dark'
+    ? '<i class="bi bi-sun-fill"></i>'
+    : '<i class="bi bi-moon-stars-fill"></i>';
+}
+
+// ════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════
+function showToast(msg, type='success') {
+  const tc = document.getElementById('toast-container');
+  const t  = document.createElement('div');
+  const icons = {success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill'};
+  t.className = `toast-item ${type==='error'?'error':type==='warning'?'warning':''}`;
+  t.innerHTML = `<i class="bi ${icons[type]||icons.success}" style="color:${type==='error'?'#EF4444':type==='warning'?'var(--brand-secondary)':'var(--brand-accent)'}"></i> ${msg}`;
+  tc.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(20px)'; t.style.transition='all .3s'; setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+// ════════════════════════════════════════════════════════
+// MODALS
+// ════════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function confirm(msg, cb) {
+  document.getElementById('confirm-msg').textContent = msg;
+  confirmCallback = cb;
+  document.getElementById('confirm-yes-btn').onclick = ()=>{ closeModal('modal-confirm'); cb(); };
+  openModal('modal-confirm');
+}
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+const peso = v => '₱'+(+v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today = () => new Date().toISOString().slice(0,10);
+
+async function getMap(table) {
+  const arr = await db[table].toArray();
+  const m = {}; arr.forEach(i=>m[i.id]=i);
+  return m;
+}
+async function populateSelect(selectId, items, valueFn, labelFn, emptyLabel=null, selectedVal=null) {
+  const sel = document.getElementById(selectId); if (!sel) return;
+  const sv = selectedVal !== null ? selectedVal : sel.value;
+  sel.innerHTML = '';
+  if (emptyLabel !== null) sel.innerHTML = `<option value="">${emptyLabel}</option>`;
+  items.forEach(it => {
+    const o = document.createElement('option');
+    o.value = valueFn(it); o.textContent = labelFn(it);
+    if (String(sv)===String(valueFn(it))) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+async function loadDashboard() {
+  const now = new Date();
+  document.getElementById('dash-date-label').textContent =
+    now.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const txns     = await db.transactions.toArray();
+  const expenses = await db.expenses.toArray();
+  const collections = await db.collections.toArray();
+  const outlets  = await db.outlets.toArray();
+  const routes   = await db.routes.toArray();
+  const products = await db.products.toArray();
+  const sps      = await db.salespersons.toArray();
+
+  const rMap = {}; routes.forEach(r=>rMap[r.id]=r.name);
+  const pMap = {}; products.forEach(p=>pMap[p.id]=p);
+  const oMap = {}; outlets.forEach(o=>oMap[o.id]=o);
+  const spMap = {}; sps.forEach(s=>spMap[s.id]=s.name);
+
+  const totalSales = txns.reduce((s,t)=>s+t.amount,0);
+  const cashSales  = txns.reduce((s,t)=>s+t.cashSale,0);
+  const creditSales= txns.reduce((s,t)=>s+t.creditSale,0);
+  const totalExp   = expenses.reduce((s,e)=>s+e.amount,0);
+  const activeOutlets = new Set(txns.map(t=>t.outletId)).size;
+
+  document.getElementById('kpi-total-sales').textContent = peso(totalSales);
+  document.getElementById('kpi-cash').textContent        = peso(cashSales);
+  document.getElementById('kpi-credit').textContent      = peso(creditSales);
+  document.getElementById('kpi-outlets').textContent     = activeOutlets;
+  document.getElementById('kpi-expenses').textContent    = peso(totalExp);
+  document.getElementById('kpi-total-sub').textContent   = `${txns.length} transactions`;
+
+  buildCharts(txns, routes, products, outlets, rMap, pMap, oMap);
+}
+
+function buildCharts(txns, routes, products, outlets, rMap, pMap, oMap) {
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  const gridColor = isDark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.06)';
+  const textColor = isDark ? '#B5A091' : '#6B5C4E';
+  const PALETTE = ['#C84B31','#F5A623','#2C6E49','#6366F1','#EC4899','#14B8A6','#F97316','#8B5CF6','#EF4444','#0EA5E9','#84CC16'];
+
+  Chart.defaults.color = textColor;
+  Chart.defaults.borderColor = gridColor;
+  Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+  Chart.defaults.font.size = 11;
+
+  const destroyChart = id => { if (charts[id]) { charts[id].destroy(); delete charts[id]; } };
+
+  // ── Daily Sales Trend ──
+  destroyChart('daily');
+  const dailyMap = {};
+  txns.forEach(t => { dailyMap[t.date] = (dailyMap[t.date]||0)+t.amount; });
+  const sortedDays = Object.keys(dailyMap).sort().slice(-14);
+  const dailyLabels = sortedDays.map(d=>new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric'}));
+  charts['daily'] = new Chart(document.getElementById('chart-daily'), {
+    type:'line',
+    data:{
+      labels:dailyLabels,
+      datasets:[{
+        label:'Sales',
+        data: sortedDays.map(d=>dailyMap[d]||0),
+        borderColor:'#C84B31', backgroundColor:'rgba(200,75,49,.08)',
+        borderWidth:2.5, pointRadius:3, pointBackgroundColor:'#C84B31',
+        fill:true, tension:.4
+      }]
+    },
+    options:{ plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{callback:v=>'₱'+v.toLocaleString()}}}, responsive:true, maintainAspectRatio:true }
+  });
+
+  // ── Cash vs Credit Donut ──
+  destroyChart('cashcredit');
+  const totalCash   = txns.reduce((s,t)=>s+t.cashSale,0);
+  const totalCredit = txns.reduce((s,t)=>s+t.creditSale,0);
+  charts['cashcredit'] = new Chart(document.getElementById('chart-cashcredit'), {
+    type:'doughnut',
+    data:{
+      labels:['Cash','Credit'],
+      datasets:[{data:[totalCash, totalCredit], backgroundColor:['#2C6E49','#F5A623'], borderWidth:0, hoverOffset:6}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true, cutout:'68%',
+      plugins:{
+        legend:{position:'bottom'},
+        tooltip:{callbacks:{label:ctx=>' '+peso(ctx.parsed)}}
+      }
+    }
+  });
+
+  // ── Sales by Route ──
+  destroyChart('routes');
+  const routeMap = {};
+  txns.forEach(t=>{ const rn=rMap[t.routeId]||'Unknown'; routeMap[rn]=(routeMap[rn]||0)+t.amount; });
+  const rLabels = Object.keys(routeMap).slice(0,7);
+  charts['routes'] = new Chart(document.getElementById('chart-routes'), {
+    type:'bar',
+    data:{
+      labels:rLabels,
+      datasets:[{label:'Sales',data:rLabels.map(r=>routeMap[r]), backgroundColor:PALETTE, borderRadius:6}]
+    },
+    options:{ plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{callback:v=>'₱'+v.toLocaleString()}}}, responsive:true, maintainAspectRatio:true }
+  });
+
+  // ── Product Mix Pie ──
+  destroyChart('products');
+  const prodMap = {};
+  txns.forEach(t=>{ const pn=pMap[t.productId]?.name||'Unknown'; prodMap[pn]=(prodMap[pn]||0)+t.quantity; });
+  const pLabels = Object.keys(prodMap).slice(0,8);
+  charts['products'] = new Chart(document.getElementById('chart-products'), {
+    type:'pie',
+    data:{
+      labels:pLabels,
+      datasets:[{data:pLabels.map(p=>prodMap[p]), backgroundColor:PALETTE, borderWidth:0}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{legend:{position:'right', labels:{boxWidth:12}}}
+    }
+  });
+
+  // ── Top Outlets Horizontal Bar ──
+  destroyChart('outlets');
+  const outletMap = {};
+  txns.forEach(t=>{ const on=oMap[t.outletId]?.name||'Unknown'; outletMap[on]=(outletMap[on]||0)+t.amount; });
+  const oSorted = Object.entries(outletMap).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  charts['outlets'] = new Chart(document.getElementById('chart-outlets'), {
+    type:'bar',
+    data:{
+      labels:oSorted.map(o=>o[0]),
+      datasets:[{label:'Sales',data:oSorted.map(o=>o[1]), backgroundColor:'rgba(200,75,49,.75)', borderRadius:5}]
+    },
+    options:{
+      indexAxis:'y',
+      plugins:{legend:{display:false}},
+      scales:{x:{beginAtZero:true, ticks:{callback:v=>'₱'+v.toLocaleString()}}},
+      responsive:true, maintainAspectRatio:false,
+    }
+  });
+  const outCanvas = document.getElementById('chart-outlets');
+  outCanvas.parentElement.style.height = Math.max(200, oSorted.length*30)+'px';
+}
+
+// ════════════════════════════════════════════════════════
+// ENCODE DELIVERY
+// ════════════════════════════════════════════════════════
+async function initEncodeForm() {
+  const routes   = await db.routes.toArray();
+  const products = await db.products.toArray();
+
+  // Set today's date
+  if (!document.getElementById('enc-date').value) document.getElementById('enc-date').value = today();
+
+  await populateSelect('enc-route', routes, r=>r.id, r=>r.name, '— Select Route —');
+  await filterEncodeSelects();
+  renderProductTable(products);
+}
+
+async function filterEncodeSelects() {
+  const routeId = +document.getElementById('enc-route').value;
+  const sps     = routeId ? await db.salespersons.where('routeId').equals(routeId).toArray() : await db.salespersons.toArray();
+  const outs    = routeId ? await db.outlets.where('routeId').equals(routeId).toArray()      : await db.outlets.toArray();
+  await populateSelect('enc-salesperson', sps,  s=>s.id, s=>s.name, '— Select Salesperson —');
+  await populateSelect('enc-outlet',      outs, o=>o.id, o=>o.name, '— Select Outlet —');
+}
+
+function renderProductTable(products) {
+  const tbody = document.getElementById('product-encode-tbody');
+  tbody.innerHTML = '';
+  products.forEach((p,i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${p.name}</td>
+      <td style="text-align:right;"><input type="number" class="form-control enc-price" data-id="${p.id}" min="0" step="0.01" value="${p.unitPrice}" oninput="calcProductRow(${p.id})"></td>
+      <td><input type="number" class="form-control enc-qty" data-id="${p.id}" min="0" step="1" value="0" oninput="calcProductRow(${p.id})" style="text-align:right;"></td>
+      <td class="amount-cell" id="enc-amt-${p.id}">₱0.00</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  calcProductTotals();
+}
+
+function calcProductRow(pid) {
+  const qtyEl   = document.querySelector(`.enc-qty[data-id="${pid}"]`);
+  const priceEl = document.querySelector(`.enc-price[data-id="${pid}"]`);
+  const amtEl   = document.getElementById(`enc-amt-${pid}`);
+  const amt = (+(qtyEl?.value||0)) * (+(priceEl?.value||0));
+  if (amtEl) amtEl.textContent = peso(amt);
+  calcProductTotals();
+}
+
+function calcProductTotals() {
+  let totalQty=0, totalAmt=0;
+  document.querySelectorAll('.enc-qty').forEach(el => {
+    const pid = el.dataset.id;
+    const priceEl = document.querySelector(`.enc-price[data-id="${pid}"]`);
+    const qty = +(el.value||0);
+    const price = +(priceEl?.value||0);
+    totalQty += qty;
+    totalAmt += qty*price;
+  });
+  document.getElementById('enc-total-qty').textContent = totalQty;
+  document.getElementById('enc-total-amt') && (document.getElementById('enc-total-amount').textContent = peso(totalAmt));
+  document.getElementById('enc-total-amount').textContent = peso(totalAmt);
+  // Auto-fill cash
+  if (!document.getElementById('enc-cash').dataset.manual) {
+    document.getElementById('enc-cash').value = totalAmt.toFixed(2);
+  }
+  calcVariance();
+}
+
+function updateCreditCalc() {
+  document.getElementById('enc-cash').dataset.manual = '1';
+  calcVariance();
+}
+function updateCashCalc() {
+  calcVariance();
+}
+function calcVariance() {
+  const totalAmt = document.querySelectorAll('.enc-qty') ? [...document.querySelectorAll('.enc-qty')].reduce((s,el)=>{
+    const priceEl = document.querySelector(`.enc-price[data-id="${el.dataset.id}"]`);
+    return s + (+(el.value||0))*(+(priceEl?.value||0));
+  },0) : 0;
+  const cash   = +(document.getElementById('enc-cash').value||0);
+  const credit = +(document.getElementById('enc-credit').value||0);
+  const variance = totalAmt - cash - credit;
+  document.getElementById('enc-variance').value = variance.toFixed(2);
+  document.getElementById('enc-variance').style.color = Math.abs(variance)<0.01 ? 'var(--brand-accent)' : '#EF4444';
+}
+
+async function saveDelivery() {
+  const date       = document.getElementById('enc-date').value;
+  const routeId    = +document.getElementById('enc-route').value;
+  const spId       = +document.getElementById('enc-salesperson').value;
+  const outletId   = +document.getElementById('enc-outlet').value;
+  const cashSale   = +(document.getElementById('enc-cash').value||0);
+  const creditSale = +(document.getElementById('enc-credit').value||0);
+  const remarks    = document.getElementById('enc-remarks').value.trim();
+
+  if (!date||!routeId||!spId||!outletId) { showToast('Please fill in all required fields.','error'); return; }
+
+  const rows = [];
+  document.querySelectorAll('.enc-qty').forEach(el => {
+    const qty = +(el.value||0);
+    if (qty > 0) {
+      const pid    = +el.dataset.id;
+      const priceEl = document.querySelector(`.enc-price[data-id="${pid}"]`);
+      const price  = +(priceEl?.value||0);
+      rows.push({productId:pid, quantity:qty, unitPrice:price, amount:+(qty*price).toFixed(2)});
+    }
+  });
+  if (rows.length===0) { showToast('Add at least one product with quantity > 0.','error'); return; }
+
+  const totalAmt = rows.reduce((s,r)=>s+r.amount,0);
+
+  if (editingTxnId) {
+    // Edit: update all transactions for this delivery
+    // For simplicity, delete old ones and re-add
+    const old = await db.transactions.where('id').equals(editingTxnId).toArray();
+    if (old.length) {
+      // delete all transactions with same date+salesperson+outlet (batch)
+      await db.transactions.where({date, salespersonId:spId, outletId}).delete();
+    }
+  }
+
+  for (const row of rows) {
+    const cashPortion   = rows.length===1 ? cashSale   : +(cashSale   * (row.amount/totalAmt)).toFixed(2);
+    const creditPortion = rows.length===1 ? creditSale : +(creditSale * (row.amount/totalAmt)).toFixed(2);
+    await db.transactions.add({date, routeId, salespersonId:spId, outletId, productId:row.productId, quantity:row.quantity, unitPrice:row.unitPrice, amount:row.amount, cashSale:cashPortion, creditSale:creditPortion, remarks});
+  }
+
+  showToast(editingTxnId ? 'Delivery updated!' : 'Delivery saved!','success');
+  editingTxnId = null;
+  resetEncodeForm();
+  navigate('transactions');
+}
+
+function resetEncodeForm() {
+  document.getElementById('enc-date').value = today();
+  document.getElementById('enc-route').value = '';
+  document.getElementById('enc-salesperson').innerHTML = '<option value="">— Select —</option>';
+  document.getElementById('enc-outlet').innerHTML = '<option value="">— Select Outlet —</option>';
+  document.getElementById('enc-cash').value = '';
+  document.getElementById('enc-cash').removeAttribute('data-manual');
+  document.getElementById('enc-credit').value = '';
+  document.getElementById('enc-variance').value = '';
+  document.getElementById('enc-remarks').value = '';
+  document.querySelectorAll('.enc-qty').forEach(el=>el.value=0);
+  document.querySelectorAll('.enc-price').forEach(el=>el.value=el.defaultValue||'');
+  document.querySelectorAll('[id^="enc-amt-"]').forEach(el=>el.textContent='₱0.00');
+  document.getElementById('enc-total-qty').textContent='0';
+  document.getElementById('enc-total-amount').textContent='₱0.00';
+  editingTxnId = null;
+  document.getElementById('enc-editing-notice').style.display='none';
+}
+
+function cancelEdit() {
+  editingTxnId = null;
+  document.getElementById('enc-editing-notice').style.display='none';
+  resetEncodeForm();
+}
+
+// ════════════════════════════════════════════════════════
+// TRANSACTIONS
+// ════════════════════════════════════════════════════════
+async function loadTransactions() {
+  // Populate filter selects
+  const routes = await db.routes.toArray();
+  const sps    = await db.salespersons.toArray();
+  await populateSelect('txn-route-filter', routes, r=>r.id, r=>r.name, 'All Routes');
+  await populateSelect('txn-sp-filter',    sps,    s=>s.id, s=>s.name, 'All');
+
+  const rMap = {}; routes.forEach(r=>rMap[r.id]=r.name);
+  const pMap = {}; (await db.products.toArray()).forEach(p=>pMap[p.id]=p.name);
+  const oMap = {}; (await db.outlets.toArray()).forEach(o=>oMap[o.id]=o.name);
+  const spMap = {}; sps.forEach(s=>spMap[s.id]=s.name);
+
+  let txns = await db.transactions.toArray();
+
+  const df  = document.getElementById('txn-date-from').value;
+  const dt  = document.getElementById('txn-date-to').value;
+  const rf  = document.getElementById('txn-route-filter').value;
+  const spf = document.getElementById('txn-sp-filter').value;
+
+  if (df) txns = txns.filter(t=>t.date>=df);
+  if (dt) txns = txns.filter(t=>t.date<=dt);
+  if (rf) txns = txns.filter(t=>String(t.routeId)===rf);
+  if (spf) txns = txns.filter(t=>String(t.salespersonId)===spf);
+  txns.sort((a,b)=>b.date.localeCompare(a.date));
+
+  const tbody = document.getElementById('txn-tbody');
+  if (!txns.length) { tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><i class="bi bi-inbox"></i><p>No transactions found.</p></div></td></tr>`; document.getElementById('txn-total').textContent='₱0.00'; return; }
+
+  let total = 0;
+  tbody.innerHTML = txns.map(t=>{
+    total += t.amount;
+    const type = t.cashSale>0&&t.creditSale<=0 ? '<span class="badge-cash">Cash</span>' : t.creditSale>0&&t.cashSale<=0 ? '<span class="badge-credit">Credit</span>' : '<span style="font-size:11px;color:var(--text-muted);">Mixed</span>';
+    return `<tr>
+      <td>${t.date}</td>
+      <td><span class="badge-route">${rMap[t.routeId]||'—'}</span></td>
+      <td>${spMap[t.salespersonId]||'—'}</td>
+      <td>${oMap[t.outletId]||'—'}</td>
+      <td>${pMap[t.productId]||'—'}</td>
+      <td style="text-align:right;">${t.quantity}</td>
+      <td style="text-align:right;">${peso(t.unitPrice)}</td>
+      <td style="text-align:right;font-weight:600;">${peso(t.amount)}</td>
+      <td>${type}</td>
+      <td>
+        <button class="btn-edit-brand" onclick="editTransaction(${t.id})"><i class="bi bi-pencil-fill"></i></button>
+        <button class="btn-danger-brand" onclick="deleteTransaction(${t.id})" style="margin-left:4px;"><i class="bi bi-trash3-fill"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('txn-total').textContent = peso(total);
+}
+
+function clearTxnFilters() {
+  document.getElementById('txn-date-from').value='';
+  document.getElementById('txn-date-to').value='';
+  document.getElementById('txn-route-filter').value='';
+  document.getElementById('txn-sp-filter').value='';
+  loadTransactions();
+}
+
+async function editTransaction(id) {
+  const txn = await db.transactions.get(id);
+  if (!txn) return;
+  editingTxnId = id;
+  navigate('encode');
+  await initEncodeForm();
+  setTimeout(async()=>{
+    document.getElementById('enc-date').value = txn.date;
+    document.getElementById('enc-route').value = txn.routeId;
+    await filterEncodeSelects();
+    document.getElementById('enc-salesperson').value = txn.salespersonId;
+    document.getElementById('enc-outlet').value = txn.outletId;
+
+    // Find same-day/same-delivery transactions
+    const batch = await db.transactions.where({date:txn.date, salespersonId:txn.salespersonId, outletId:txn.outletId}).toArray();
+    let totalCash=0, totalCredit=0;
+    batch.forEach(b=>{
+      totalCash += b.cashSale; totalCredit += b.creditSale;
+      const qEl = document.querySelector(`.enc-qty[data-id="${b.productId}"]`);
+      const pEl = document.querySelector(`.enc-price[data-id="${b.productId}"]`);
+      if (qEl) qEl.value = b.quantity;
+      if (pEl) pEl.value = b.unitPrice;
+      calcProductRow(b.productId);
+    });
+    document.getElementById('enc-cash').value = totalCash.toFixed(2);
+    document.getElementById('enc-credit').value = totalCredit.toFixed(2);
+    document.getElementById('enc-remarks').value = txn.remarks||'';
+    calcVariance();
+    document.getElementById('enc-editing-notice').style.display='block';
+    document.getElementById('enc-editing-id').textContent = id;
+  }, 100);
+}
+
+async function deleteTransaction(id) {
+  confirm('Delete this transaction? This cannot be undone.', async()=>{
+    await db.transactions.delete(id);
+    showToast('Transaction deleted.','warning');
+    loadTransactions();
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// COLLECTIONS
+// ════════════════════════════════════════════════════════
+async function loadCollections() {
+  const outlets = await db.outlets.toArray();
+  const oMap={}; outlets.forEach(o=>oMap[o.id]=o.name);
+  const items = await db.collections.toArray();
+  items.sort((a,b)=>b.date.localeCompare(a.date));
+  const tbody = document.getElementById('collections-tbody');
+  let total = 0;
+  if (!items.length) { tbody.innerHTML=`<tr><td colspan="5"><div class="empty-state"><i class="bi bi-inbox"></i><p>No collections yet.</p></div></td></tr>`; return; }
+  tbody.innerHTML = items.map(c=>{
+    total += c.amountCollected;
+    return `<tr>
+      <td>${c.date}</td>
+      <td>${oMap[c.outletId]||'—'}</td>
+      <td style="text-align:right;font-weight:600;color:var(--brand-accent);">${peso(c.amountCollected)}</td>
+      <td>${c.remarks||'—'}</td>
+      <td>
+        <button class="btn-edit-brand" onclick="editCollection(${c.id})"><i class="bi bi-pencil-fill"></i></button>
+        <button class="btn-danger-brand" onclick="deleteCollection(${c.id})" style="margin-left:4px;"><i class="bi bi-trash3-fill"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('collections-total').textContent = peso(total);
+}
+
+async function openCollectionModal(editId=null) {
+  const outlets = await db.outlets.toArray();
+  document.getElementById('col-edit-id').value = editId||'';
+  document.getElementById('modal-collection-title').textContent = editId ? 'Edit Collection' : 'Record Collection';
+  await populateSelect('col-outlet-input', outlets, o=>o.id, o=>o.name, '— Select Outlet —');
+  if (!editId) {
+    document.getElementById('col-date-input').value = today();
+    document.getElementById('col-amount-input').value = '';
+    document.getElementById('col-remarks-input').value = '';
+  } else {
+    const c = await db.collections.get(+editId);
+    if (c) {
+      document.getElementById('col-date-input').value    = c.date;
+      document.getElementById('col-outlet-input').value  = c.outletId;
+      document.getElementById('col-amount-input').value  = c.amountCollected;
+      document.getElementById('col-remarks-input').value = c.remarks||'';
+    }
+  }
+  openModal('modal-collection');
+}
+
+async function saveCollection() {
+  const editId = document.getElementById('col-edit-id').value;
+  const date   = document.getElementById('col-date-input').value;
+  const outletId = +document.getElementById('col-outlet-input').value;
+  const amount = +(document.getElementById('col-amount-input').value||0);
+  const remarks = document.getElementById('col-remarks-input').value.trim();
+  if (!date||!outletId||!amount) { showToast('Fill in all fields.','error'); return; }
+  if (editId) { await db.collections.update(+editId, {date,outletId,amountCollected:amount,remarks}); }
+  else { await db.collections.add({date,outletId,amountCollected:amount,remarks}); }
+  closeModal('modal-collection');
+  showToast('Collection saved!');
+  loadCollections();
+}
+
+async function editCollection(id) { await openCollectionModal(id); }
+
+async function deleteCollection(id) {
+  confirm('Delete this collection record?', async()=>{
+    await db.collections.delete(id);
+    showToast('Deleted.','warning');
+    loadCollections();
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// EXPENSES
+// ════════════════════════════════════════════════════════
+async function loadExpenses() {
+  const items = await db.expenses.toArray();
+  items.sort((a,b)=>b.date.localeCompare(a.date));
+  let total=0, fuel=0, allow=0, others=0;
+  items.forEach(e=>{ total+=e.amount; if(e.category==='fuel')fuel+=e.amount; else if(e.category==='allowance')allow+=e.amount; else others+=e.amount; });
+  document.getElementById('exp-kpi-total').textContent     = peso(total);
+  document.getElementById('exp-kpi-fuel').textContent      = peso(fuel);
+  document.getElementById('exp-kpi-allowance').textContent = peso(allow);
+  document.getElementById('exp-kpi-others').textContent    = peso(others);
+  document.getElementById('expenses-total').textContent    = peso(total);
+  const tbody = document.getElementById('expenses-tbody');
+  if (!items.length) { tbody.innerHTML=`<tr><td colspan="5"><div class="empty-state"><i class="bi bi-inbox"></i><p>No expenses recorded.</p></div></td></tr>`; return; }
+  tbody.innerHTML = items.map(e=>`<tr>
+    <td>${e.date}</td>
+    <td style="text-transform:capitalize;">${e.category}</td>
+    <td>${e.description}</td>
+    <td style="text-align:right;font-weight:600;color:#EF4444;">${peso(e.amount)}</td>
+    <td>
+      <button class="btn-edit-brand" onclick="editExpense(${e.id})"><i class="bi bi-pencil-fill"></i></button>
+      <button class="btn-danger-brand" onclick="deleteExpense(${e.id})" style="margin-left:4px;"><i class="bi bi-trash3-fill"></i></button>
+    </td>
+  </tr>`).join('');
+}
+
+async function openExpenseModal(editId=null) {
+  document.getElementById('exp-edit-id').value = editId||'';
+  document.getElementById('modal-expense-title').textContent = editId ? 'Edit Expense' : 'Add Expense';
+  if (!editId) {
+    document.getElementById('exp-date-input').value    = today();
+    document.getElementById('exp-category-input').value= 'fuel';
+    document.getElementById('exp-desc-input').value    = '';
+    document.getElementById('exp-amount-input').value  = '';
+  } else {
+    const e = await db.expenses.get(+editId);
+    if (e) {
+      document.getElementById('exp-date-input').value    = e.date;
+      document.getElementById('exp-category-input').value= e.category;
+      document.getElementById('exp-desc-input').value    = e.description;
+      document.getElementById('exp-amount-input').value  = e.amount;
+    }
+  }
+  openModal('modal-expense');
+}
+
+async function saveExpense() {
+  const editId  = document.getElementById('exp-edit-id').value;
+  const date    = document.getElementById('exp-date-input').value;
+  const cat     = document.getElementById('exp-category-input').value;
+  const desc    = document.getElementById('exp-desc-input').value.trim();
+  const amount  = +(document.getElementById('exp-amount-input').value||0);
+  if (!date||!desc||!amount) { showToast('Fill in all fields.','error'); return; }
+  if (editId) { await db.expenses.update(+editId,{date,category:cat,description:desc,amount}); }
+  else { await db.expenses.add({date,category:cat,description:desc,amount}); }
+  closeModal('modal-expense');
+  showToast('Expense saved!');
+  loadExpenses();
+}
+
+async function editExpense(id) { await openExpenseModal(id); }
+
+async function deleteExpense(id) {
+  confirm('Delete this expense?', async()=>{
+    await db.expenses.delete(id);
+    showToast('Deleted.','warning');
+    loadExpenses();
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// REPORTS
+// ════════════════════════════════════════════════════════
+async function generateReports() {
+  const txns     = await db.transactions.toArray();
+  const expenses = await db.expenses.toArray();
+  const routes   = await db.routes.toArray();
+  const sps      = await db.salespersons.toArray();
+  const outlets  = await db.outlets.toArray();
+  const products = await db.products.toArray();
+
+  const rMap={}; routes.forEach(r=>rMap[r.id]=r.name);
+  const spMap={}; sps.forEach(s=>spMap[s.id]=s.name);
+  const oMap={}; outlets.forEach(o=>oMap[o.id]=o.name);
+  const pMap={}; products.forEach(p=>pMap[p.id]=p);
+
+  // Sales by Route
+  const routeSales={};
+  txns.forEach(t=>{ const k=rMap[t.routeId]||'Unknown'; if(!routeSales[k])routeSales[k]={total:0,count:0}; routeSales[k].total+=t.amount; routeSales[k].count++; });
+  document.getElementById('rpt-routes-tbody').innerHTML = Object.entries(routeSales).sort((a,b)=>b[1].total-a[1].total).map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right;font-weight:600;">${peso(v.total)}</td><td style="text-align:right;">${peso(v.total/v.count)}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No data</td></tr>';
+
+  // Sales by Salesperson
+  const spSales={};
+  txns.forEach(t=>{ const k=spMap[t.salespersonId]||'Unknown'; if(!spSales[k])spSales[k]={total:0,count:0}; spSales[k].total+=t.amount; spSales[k].count++; });
+  document.getElementById('rpt-sp-tbody').innerHTML = Object.entries(spSales).sort((a,b)=>b[1].total-a[1].total).map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right;font-weight:600;">${peso(v.total)}</td><td style="text-align:right;">${v.count}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No data</td></tr>';
+
+  // Product Performance
+  const prodSales={};
+  txns.forEach(t=>{ const k=pMap[t.productId]?.name||'Unknown'; if(!prodSales[k])prodSales[k]={qty:0,rev:0}; prodSales[k].qty+=t.quantity; prodSales[k].rev+=t.amount; });
+  document.getElementById('rpt-products-tbody').innerHTML = Object.entries(prodSales).sort((a,b)=>b[1].rev-a[1].rev).map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right;">${v.qty.toLocaleString()}</td><td style="text-align:right;font-weight:600;">${peso(v.rev)}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No data</td></tr>';
+
+  // Top Outlets
+  const outSales={};
+  txns.forEach(t=>{ const k=oMap[t.outletId]||'Unknown'; if(!outSales[k])outSales[k]={total:0,count:0}; outSales[k].total+=t.amount; outSales[k].count++; });
+  document.getElementById('rpt-outlets-tbody').innerHTML = Object.entries(outSales).sort((a,b)=>b[1].total-a[1].total).slice(0,10).map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right;font-weight:600;">${peso(v.total)}</td><td style="text-align:right;">${v.count}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No data</td></tr>';
+
+  // Monthly Summary
+  const monthMap={};
+  txns.forEach(t=>{
+    const m=t.date.slice(0,7);
+    if(!monthMap[m])monthMap[m]={sales:0,cash:0,credit:0,exp:0};
+    monthMap[m].sales+=t.amount; monthMap[m].cash+=t.cashSale; monthMap[m].credit+=t.creditSale;
+  });
+  expenses.forEach(e=>{ const m=e.date.slice(0,7); if(monthMap[m]) monthMap[m].exp+=e.amount; });
+  document.getElementById('rpt-monthly-tbody').innerHTML = Object.entries(monthMap).sort((a,b)=>b[0].localeCompare(a[0])).map(([m,v])=>{
+    const net=v.sales-v.exp;
+    return `<tr><td>${m}</td><td style="text-align:right;font-weight:600;">${peso(v.sales)}</td><td style="text-align:right;">${peso(v.cash)}</td><td style="text-align:right;">${peso(v.credit)}</td><td style="text-align:right;color:#EF4444;">${peso(v.exp)}</td><td style="text-align:right;font-weight:700;color:${net>=0?'var(--brand-accent)':'#EF4444'};">${peso(net)}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No data</td></tr>';
+}
+
+// ════════════════════════════════════════════════════════
+// ANALYTICS
+// ════════════════════════════════════════════════════════
+async function generateAnalytics() {
+  const txns       = await db.transactions.toArray();
+  const collections= await db.collections.toArray();
+  const expenses   = await db.expenses.toArray();
+  const outlets    = await db.outlets.toArray();
+  const routes     = await db.routes.toArray();
+  const sps        = await db.salespersons.toArray();
+  const products   = await db.products.toArray();
+
+  const rMap={}; routes.forEach(r=>rMap[r.id]=r.name);
+  const oMap={}; outlets.forEach(o=>oMap[o.id]=o.name);
+  const spMap={}; sps.forEach(s=>spMap[s.id]=s.name);
+  const pMap={}; products.forEach(p=>pMap[p.id]=p);
+
+  const totalSales   = txns.reduce((s,t)=>s+t.amount,0);
+  const totalCash    = txns.reduce((s,t)=>s+t.cashSale,0);
+  const totalCredit  = txns.reduce((s,t)=>s+t.creditSale,0);
+  const totalCollected = collections.reduce((s,c)=>s+c.amountCollected,0);
+  const totalExpenses= expenses.reduce((s,e)=>s+e.amount,0);
+  const netCollection= totalCash + totalCollected - totalExpenses;
+
+  // Best-selling product
+  const prodQty={}; txns.forEach(t=>{ prodQty[t.productId]=(prodQty[t.productId]||0)+t.quantity; });
+  const bestProd = Object.entries(prodQty).sort((a,b)=>b[1]-a[1])[0];
+  const bestProdName = bestProd ? pMap[+bestProd[0]]?.name||'—' : '—';
+
+  // Best SP
+  const spSales={}; txns.forEach(t=>{ spSales[t.salespersonId]=(spSales[t.salespersonId]||0)+t.amount; });
+  const bestSP = Object.entries(spSales).sort((a,b)=>b[1]-a[1])[0];
+  const bestSPName = bestSP ? spMap[+bestSP[0]]||'—' : '—';
+
+  // Avg per route
+  const rSales={}; const rCount={};
+  txns.forEach(t=>{ rSales[t.routeId]=(rSales[t.routeId]||0)+t.amount; rCount[t.routeId]=(rCount[t.routeId]||0)+1; });
+  const routeAvgs = Object.entries(rSales).map(([id,s])=>({name:rMap[+id]||'—',avg:s/(rCount[+id]||1)}));
+  const avgPerRoute = routeAvgs.length ? routeAvgs.reduce((s,r)=>s+r.avg,0)/routeAvgs.length : 0;
+
+  // Outlet avg
+  const oSales={}; const oCount={};
+  txns.forEach(t=>{ oSales[t.outletId]=(oSales[t.outletId]||0)+t.amount; oCount[t.outletId]=(oCount[t.outletId]||0)+1; });
+  const avgPerOutlet = Object.keys(oSales).length ? Object.values(oSales).reduce((s,v)=>s+v,0)/Object.keys(oSales).length : 0;
+
+  // Lowest outlet
+  const lowestOut = Object.entries(oSales).sort((a,b)=>a[1]-b[1])[0];
+  const lowestOutName = lowestOut ? oMap[+lowestOut[0]]||'—' : '—';
+
+  // Monthly growth
+  const monthMap={};
+  txns.forEach(t=>{ const m=t.date.slice(0,7); monthMap[m]=(monthMap[m]||0)+t.amount; });
+  const months = Object.keys(monthMap).sort();
+  let growth = '—';
+  if (months.length>=2) {
+    const lastM = monthMap[months[months.length-1]];
+    const prevM = monthMap[months[months.length-2]];
+    growth = prevM>0 ? (((lastM-prevM)/prevM)*100).toFixed(1)+'%' : '—';
+  }
+
+  // Insights grid
+  const insights = [
+    {label:'Total Sales',  value:peso(totalSales), sub:'All time', highlight:true},
+    {label:'Net Collection', value:peso(netCollection), sub:'After expenses', highlight:netCollection>=0},
+    {label:'Avg per Route', value:peso(avgPerRoute), sub:'Per transaction'},
+    {label:'Avg per Outlet', value:peso(avgPerOutlet), sub:'Per outlet'},
+    {label:'Best Product', value:bestProdName, sub:'By quantity sold'},
+    {label:'Top Salesperson', value:bestSPName, sub:'By total sales'},
+    {label:'Lowest Outlet', value:lowestOutName, sub:'Lowest revenue'},
+    {label:'Monthly Growth', value:growth, sub:'vs previous month'},
+  ];
+  document.getElementById('insight-grid').innerHTML = insights.map(i=>`
+    <div class="insight-card">
+      <div class="insight-label">${i.label}</div>
+      <div class="insight-value ${i.highlight?'highlight':''}">${i.value}</div>
+      <div class="insight-sub">${i.sub}</div>
+    </div>
+  `).join('');
+
+  // Receivables
+  const outCredit={}; txns.forEach(t=>{ outCredit[t.outletId]=(outCredit[t.outletId]||0)+t.creditSale; });
+  const outCollected={}; collections.forEach(c=>{ outCollected[c.outletId]=(outCollected[c.outletId]||0)+c.amountCollected; });
+  const recRows = Object.entries(outCredit).map(([id,credit])=>{
+    const col = outCollected[+id]||0;
+    const out = credit-col;
+    return {name:oMap[+id]||'Unknown',credit,col,out};
+  }).sort((a,b)=>b.out-a.out);
+  document.getElementById('analytics-receivables-tbody').innerHTML = recRows.map(r=>`<tr>
+    <td>${r.name}</td>
+    <td style="text-align:right;">${peso(r.credit)}</td>
+    <td style="text-align:right;color:var(--brand-accent);">${peso(r.col)}</td>
+    <td style="text-align:right;font-weight:700;color:${r.out>0?'#EF4444':'var(--brand-accent)'};">${peso(r.out)}</td>
+  </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No data</td></tr>';
+
+  // Net Collection card
+  document.getElementById('analytics-net-body').innerHTML = `
+    <div class="summary-row">
+      <div class="sum-item"><div class="sum-value">${peso(totalCash)}</div><div class="sum-label">Cash Sales</div></div>
+      <div class="sum-item" style="font-size:20px;opacity:.5;padding-top:10px;">+</div>
+      <div class="sum-item"><div class="sum-value">${peso(totalCollected)}</div><div class="sum-label">Collected</div></div>
+      <div class="sum-item" style="font-size:20px;opacity:.5;padding-top:10px;">−</div>
+      <div class="sum-item"><div class="sum-value">${peso(totalExpenses)}</div><div class="sum-label">Expenses</div></div>
+      <div class="sum-item" style="font-size:20px;opacity:.5;padding-top:10px;">=</div>
+      <div class="sum-item"><div class="sum-value" style="font-size:28px;">${peso(netCollection)}</div><div class="sum-label">Net</div></div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Net collection = Cash Sales + Collected Receivables − Total Expenses</p>
+  `;
+}
+
+// ════════════════════════════════════════════════════════
+// ROUTES CRUD
+// ════════════════════════════════════════════════════════
+async function loadRoutes() {
+  const routes = await db.routes.toArray();
+  const spCnt={}, outCnt={};
+  (await db.salespersons.toArray()).forEach(s=>{ spCnt[s.routeId]=(spCnt[s.routeId]||0)+1; });
+  (await db.outlets.toArray()).forEach(o=>{ outCnt[o.routeId]=(outCnt[o.routeId]||0)+1; });
+  document.getElementById('routes-tbody').innerHTML = routes.length ? routes.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${r.name}</td>
+    <td>${spCnt[r.id]||0}</td>
+    <td>${outCnt[r.id]||0}</td>
+    <td>
+      <button class="btn-edit-brand" onclick="openRouteModal(${r.id})"><i class="bi bi-pencil-fill"></i></button>
+      <button class="btn-danger-brand" onclick="deleteRoute(${r.id})" style="margin-left:4px;"><i class="bi bi-trash3-fill"></i></button>
+    </td>
+  </tr>`).join('') : `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-signpost-2"></i><p>No routes yet.</p></div></td></tr>`;
+}
+
+async function openRouteModal(editId=null) {
+  document.getElementById('route-edit-id').value = editId||'';
+  document.getElementById('modal-route-title').textContent = editId ? 'Edit Route' : 'Add Route';
+  document.getElementById('route-name-input').value = editId ? (await db.routes.get(+editId))?.name||'' : '';
+  openModal('modal-route');
+}
+
+async function saveRoute() {
+  const editId = document.getElementById('route-edit-id').value;
+  const name   = document.getElementById('route-name-input').value.trim();
+  if (!name) { showToast('Enter a route name.','error'); return; }
+  if (editId) { await db.routes.update(+editId, {name}); }
+  else { await db.routes.add({name}); }
+  closeModal('modal-route');
+  showToast('Route saved!');
+  loadRoutes();
+}
+
+async function deleteRoute(id) {
+  confirm('Delete this route? Associated data may be affected.', async()=>{
+    await db.routes.delete(id);
+    showToast('Route deleted.','warning');
+    loadRoutes();
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// SALESPERSONS CRUD
+// ════════════════════════════════════════════════════════
+async function loadSalespersons() {
+  const sps    = await db.salespersons.toArray();
+  const routes = await db.routes.toArray();
+  const rMap={}; routes.forEach(r=>rMap[r.id]=r.name);
+  document.getElementById('sp-tbody').innerHTML = sps.length ? sps.map((s,i)=>`<tr>
+    <td>${i+1}</td><td>${s.name}</td>
+    <td><span class="badge-route">${rMap[s.routeId]||'—'}</span></td>
+    <td>
+      <button class="btn-edit-brand" onclick="openSPModal(${s.id})"><i class="bi bi-pencil-fill"></i></button>
+      <button class="btn-danger-brand" onclick="deleteSP(${s.id})" style="margin-left:4px;"><i class="bi bi-trash3-fill"></i></button>
+    </td>
+  </tr>`).join('') : `<tr><td colspan="4"><div class="empty-state"><i class="bi bi-people"></i><p>No salespersons yet.</p></div></td></tr>`;
+}
+
+async function openSPModal(editId=null) {
+  const routes = await db.routes.toArray();
+  document.getElementById('sp-edit-id').value = editId||'';
+  document.getElementById('modal-sp-title').textContent = editId ? 'Edit Salesperson' : 'Add Salesperson';
+  const sp = editId ? await db.salespersons.get(+editId) : null;
+  document.getElementById('sp-name-input').value = sp?.name||'';
+  await populateSelect('sp-route-input', routes, r=>r.id, r=>r.name, '— Select Route —', sp?.routeId);
+  openModal('modal-sp');
+}
+
+async function saveSP() {
+  const editId  = document.getElementById('sp-edit-id').value;
+  const name    = document.getElementById('sp-name-input').value.trim();
+  const routeId = +document.getElementById('sp-route-input').value;
+  if (!name||!routeId) { showToast('Fill in all fields.','error'); return; }
+  if (editId) { await db.salespersons.update(+editId,{name,routeId}); }
+  else { await db.salespersons.add({name,routeId}); }
+  closeModal('modal-sp');
+  showToast('Salesperson saved!');
+  loadSalespersons();
+}
+
+async function deleteSP(id) {
+  confirm('Delete this salesperson?', async()=>{
+    await db.salespersons.delete(id);
+    showToast('Deleted.','warning');
+    loadSalespersons();
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// OUTLETS CRUD
+// ════════════════════════════════════════════════════════
+async function loadOutlets() {
+  const routes   = await db.routes.toArray();
+  const rMap={}; routes.forEach(r=>rMap[r.id]=r.name);
+  await populateSelect('outlet-route-filter', routes, r=>r.id, r=>r.name, 'All Routes');
+  const filterRouteId = document.getElementById('outlet-route-filter').value;
+  let outlets = filterRouteId ? await db.outlets.where('routeId').equals(+filterRouteId).toArray() : await db.outlets.toArray();
+  document.getElementById('outlets-tbody').innerHTML = outlets.length ? outlets.map((o,i)=>`<tr>
+    <td>${i+1}</td><td>${o.name}</td>
+    <td><span class="badge-route">${rMap[o.routeId]||'—'}</span></td>
+    <td>${o.address||'—'}</td>
+    <td>
+      <button class="btn-edit-brand" onclick="openOutletModal(${o.id})"><i class="bi bi-pencil-fill"></i></button>
+      <button class="btn-danger-brand" onclick="deleteOutlet(${o.id})" style="margin-left:4px;"><i class="bi bi-trash3-fill"></i></button>
+    </td>
+  </tr>`).join('') : `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-shop"></i><p>No outlets yet.</p></div></td></tr>`;
+}
+
+async function openOutletModal(editId=null) {
+  const routes = await db.routes.toArray();
+  document.getElementById('outlet-edit-id').value = editId||'';
+  document.getElementById('modal-outlet-title').textContent = editId ? 'Edit Outlet' : 'Add Outlet';
+  const out = editId ? await db.outlets.get(+editId) : null;
+  document.getElementById('outlet-name-input').value    = out?.name||'';
+  document.getElementById('outlet-address-input').value = out?.address||'';
+  await populateSelect('outlet-route-input', routes, r=>r.id, r=>r.name, '— Select Route —', out?.routeId);
+  openModal('modal-outlet');
+}
+
+async function saveOutlet() {
+  const editId  = document.getElementById('outlet-edit-id').value;
+  const name    = document.getElementById('outlet-name-input').value.trim();
+  const routeId = +document.getElementById('outlet-route-input').value;
+  const address = document.getElementById('outlet-address-input').value.trim();
+  if (!name||!routeId) { showToast('Fill in required fields.','error'); return; }
+  if (editId) { await db.outlets.update(+editId,{name,routeId,address}); }
+  else { await db.outlets.add({name,routeId,address}); }
+  closeModal('modal-outlet');
+  showToast('Outlet saved!');
+  loadOutlets();
+}
+
+async function deleteOutlet(id) {
+  confirm('Delete this outlet?', async()=>{
+    await db.outlets.delete(id);
+    showToast('Deleted.','warning');
+    loadOutlets();
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// PRODUCTS CRUD
+// ════════════════════════════════════════════════════════
+async function loadProducts() {
+  const products = await db.products.toArray();
+  document.getElementById('products-tbody').innerHTML = products.length ? products.map((p,i)=>`<tr>
+    <td>${i+1}</td><td>${p.name}</td>
+    <td style="text-align:right;font-weight:600;">${peso(p.unitPrice)}</td>
+    <td>
+      <button class="btn-edit-brand" onclick="openProductModal(${p.id})"><i class="bi bi-pencil-fill"></i></button>
+      <button class="btn-danger-brand" onclick="deleteProduct(${p.id})" style="margin-left:4px;"><i class="bi bi-trash3-fill"></i></button>
+    </td>
+  </tr>`).join('') : `<tr><td colspan="4"><div class="empty-state"><i class="bi bi-box-seam"></i><p>No products yet.</p></div></td></tr>`;
+}
+
+async function openProductModal(editId=null) {
+  document.getElementById('product-edit-id').value = editId||'';
+  document.getElementById('modal-product-title').textContent = editId ? 'Edit Product' : 'Add Product';
+  const p = editId ? await db.products.get(+editId) : null;
+  document.getElementById('product-name-input').value  = p?.name||'';
+  document.getElementById('product-price-input').value = p?.unitPrice||'';
+  openModal('modal-product');
+}
+
+async function saveProduct() {
+  const editId = document.getElementById('product-edit-id').value;
+  const name   = document.getElementById('product-name-input').value.trim();
+  const price  = +(document.getElementById('product-price-input').value||0);
+  if (!name||!price) { showToast('Fill in all fields.','error'); return; }
+  if (editId) { await db.products.update(+editId,{name,unitPrice:price}); }
+  else { await db.products.add({name,unitPrice:price}); }
+  closeModal('modal-product');
+  showToast('Product saved!');
+  loadProducts();
+  // Refresh encode table if open
+  if (currentPage==='encode') initEncodeForm();
+}
+
+async function deleteProduct(id) {
+  confirm('Delete this product?', async()=>{
+    await db.products.delete(id);
+    showToast('Deleted.','warning');
+    loadProducts();
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// EXPORT — EXCEL
+// ════════════════════════════════════════════════════════
+async function exportExcel() {
+  try {
+    const txns    = await db.transactions.toArray();
+    const routes  = await db.routes.toArray();
+    const sps     = await db.salespersons.toArray();
+    const outlets = await db.outlets.toArray();
+    const products= await db.products.toArray();
+    const expenses= await db.expenses.toArray();
+    const collections= await db.collections.toArray();
+
+    const rMap={}; routes.forEach(r=>rMap[r.id]=r.name);
+    const spMap={}; sps.forEach(s=>spMap[s.id]=s.name);
+    const oMap={}; outlets.forEach(o=>oMap[o.id]=o.name);
+    const pMap={}; products.forEach(p=>pMap[p.id]=p.name);
+
+    const wb = XLSX.utils.book_new();
+
+    // Transactions sheet
+    const txnData = [['Date','Route','Salesperson','Outlet','Product','Qty','Unit Price','Amount','Cash Sale','Credit Sale','Remarks']];
+    txns.forEach(t=>txnData.push([t.date,rMap[t.routeId]||'',spMap[t.salespersonId]||'',oMap[t.outletId]||'',pMap[t.productId]||'',t.quantity,t.unitPrice,t.amount,t.cashSale,t.creditSale,t.remarks||'']));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(txnData), 'Transactions');
+
+    // Expenses
+    const expData = [['Date','Category','Description','Amount']];
+    expenses.forEach(e=>expData.push([e.date,e.category,e.description,e.amount]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(expData), 'Expenses');
+
+    // Collections
+    const colData = [['Date','Outlet','Amount Collected','Remarks']];
+    collections.forEach(c=>colData.push([c.date,oMap[c.outletId]||'',c.amountCollected,c.remarks||'']));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(colData), 'Collections');
+
+    // Routes
+    const rData = [['ID','Route Name']]; routes.forEach(r=>rData.push([r.id,r.name]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rData), 'Routes');
+
+    // Products
+    const pData = [['ID','Product','Unit Price']]; products.forEach(p=>pData.push([p.id,p.name,p.unitPrice]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pData), 'Products');
+
+    const fname = `PanDash_Export_${today()}.xlsx`;
+    XLSX.writeFile(wb, fname);
+    showToast('Excel exported: '+fname);
+  } catch(e) { showToast('Export failed: '+e.message,'error'); }
+}
+
+// ════════════════════════════════════════════════════════
+// APP INIT
+// ════════════════════════════════════════════════════════
+async function init() {
+  applyStoredTheme();
+  try {
+    await db.open();
+    await seedIfEmpty();
+    navigate('dashboard');
+    showToast('PanDash loaded — offline mode 🍞');
+  } catch(err) {
+    console.error('DB error:', err);
+    showToast('Database error: '+err.message,'error');
+  }
+}
+
+// Keyboard close modals
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') document.querySelectorAll('.modal-backdrop-custom.show').forEach(m=>m.classList.remove('show'));
+});
+
+init();
+</script>
+</body>
+</html>
